@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield - Smart Phishing URL Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="cyber-bg">
+        <div class="grid-lines"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>CyberShield</span>
+            </div>
+            <nav class="nav">
+                <a href="#scanner" class="nav-link active">Scanner</a>
+                <a href="#stats" class="nav-link">Statistics</a>
+                <a href="#report" class="nav-link">Report</a>
+                <a href="#tips" class="nav-link">Safety Tips</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Scanner Section -->
+    <section id="scanner" class="scanner-section">
+        <div class="container">
+            <div class="scanner-header">
+                <h1 class="glitch" data-text="PHISHING URL DETECTOR">PHISHING URL DETECTOR</h1>
+                <p class="subtitle">Advanced AI-Powered Security Analysis System</p>
+            </div>
+
+            <div class="scanner-box">
+                <div class="scan-input-wrapper">
+                    <input type="text" id="urlInput" class="url-input" placeholder="Enter suspicious URL here..." autocomplete="off">
+                    <button id="scanBtn" class="scan-btn">
+                        <i class="fas fa-search"></i>
+                        <span>SCAN URL</span>
+                    </button>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="testURL('http://secure-paypal-login-update.com')">
+                        <i class="fas fa-vial"></i> Test Sample
+                    </button>
+                    <button class="quick-btn" onclick="clearResults()">
+                        <i class="fas fa-eraser"></i> Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Animation -->
+            <div id="loadingAnimation" class="loading-animation hidden">
+                <div class="scanner-line"></div>
+                <div class="loading-text">
+                    <span class="typing-text">Analyzing URL</span>
+                    <span class="dots"></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section hidden">
+                <!-- Risk Score Display -->
+                <div class="risk-score-container">
+                    <div class="risk-circle">
+                        <svg class="risk-svg" viewBox="0 0 200 200">
+                            <circle class="risk-bg" cx="100" cy="100" r="90"></circle>
+                            <circle class="risk-progress" cx="100" cy="100" r="90" id="riskCircle"></circle>
+                        </svg>
+                        <div class="risk-content">
+                            <div class="risk-value" id="riskScore">0</div>
+                            <div class="risk-label">RISK SCORE</div>
+                        </div>
+                    </div>
+                    <div class="status-badge" id="statusBadge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span id="statusText">ANALYZING</span>
+                    </div>
+                </div>
+
+                <!-- Detailed Analysis -->
+                <div class="analysis-grid">
+                    <!-- Heuristic Analysis -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <i class="fas fa-brain"></i>
+                            <h3>Heuristic Analysis</h3>
+                        </div>
+                        <div class="card-content" id="heuristicContent"></div>
+                    </div>
+
+                    <!-- Blacklist Check -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <i class="fas fa-database"></i>
+                            <h3>Blacklist Check</h3>
+                        </div>
+                        <div class="card-content" id="blacklistContent"></div>
+                    </div>
+
+                    <!-- Domain Information -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <i class="fas fa-globe"></i>
+                            <h3>Domain Information</h3>
+                        </div>
+                        <div class="card-content" id="domainContent"></div>
+                    </div>
+
+                    <!-- SSL Certificate -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <i class="fas fa-lock"></i>
+                            <h3>SSL Certificate</h3>
+                        </div>
+                        <div class="card-content" id="sslContent"></div>
+                    </div>
+
+                    <!-- URL Structure -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <i class="fas fa-code"></i>
+                            <h3>URL Structure</h3>
+                        </div>
+                        <div class="card-content" id="structureContent"></div>
+                    </div>
+
+                    <!-- ML Prediction -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <i class="fas fa-robot"></i>
+                            <h3>AI Prediction</h3>
+                        </div>
+                        <div class="card-content" id="mlContent"></div>
+                    </div>
+                </div>
+
+                <!-- Warnings Section -->
+                <div class="warnings-section" id="warningsSection">
+                    <div class="warnings-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Security Warnings</h3>
+                    </div>
+                    <div class="warnings-list" id="warningsList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section id="stats" class="stats-section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-chart-line"></i>
+                System Statistics
+            </h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="stat-value" id="totalScans">0</div>
+                    <div class="stat-label">Total Scans</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon danger">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-value" id="phishingDetected">0</div>
+                    <div class="stat-label">Phishing Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="safeUrls">0</div>
+                    <div class="stat-label">Safe URLs</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Report Section -->
+    <section id="report" class="report-section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-flag"></i>
+                Report Phishing URL
+            </h2>
+            <div class="report-form-container">
+                <form id="reportForm" class="report-form">
+                    <div class="form-group">
+                        <label for="reportUrl">Suspicious URL</label>
+                        <input type="text" id="reportUrl" required placeholder="https://suspicious-website.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="reportReason">Reason</label>
+                        <textarea id="reportReason" rows="4" required placeholder="Describe why you think this is a phishing URL..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportEmail">Your Email (Optional)</label>
+                        <input type="email" id="reportEmail" placeholder="your@email.com">
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Report
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Safety Tips Section -->
+    <section id="tips" class="tips-section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-lightbulb"></i>
+                Phishing Safety Tips
+            </h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <i class="fas fa-link"></i>
+                    </div>
+                    <h3>Check the URL</h3>
+                    <p>Always verify the domain name. Phishers use similar-looking domains like "paypa1.com" instead of "paypal.com"</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3>Look for HTTPS</h3>
+                    <p>Legitimate websites use HTTPS encryption. Check for the padlock icon in your browser's address bar</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h3>Verify Emails</h3>
+                    <p>Don't click links in unsolicited emails. Go directly to the website by typing the URL yourself</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3>Never Share Credentials</h3>
+                    <p>Legitimate companies never ask for passwords via email or suspicious links</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Check Domain Age</h3>
+                    <p>Newly created domains (less than 30 days) are often used for phishing attacks</p>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>Beware of Urgency</h3>
+                    <p>Phishing messages create false urgency like "Your account will be closed in 24 hours"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 CyberShield - Smart Phishing URL Detector. Protecting users from cyber threats.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
